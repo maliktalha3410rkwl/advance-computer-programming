@@ -1,0 +1,15 @@
+{
+    "order_id": 1,
+    "items": [
+        {
+            "id": 1,
+            "name": "laptop",
+            "price": 5,
+            "qty": 1,
+            "emoji": null
+        }
+    ],
+    "total": 5,
+    "payment": "Cash on Delivery Rs 5 \ud83d\ude9a",
+    "time": "2026-05-06 04:30:51.656936"
+}

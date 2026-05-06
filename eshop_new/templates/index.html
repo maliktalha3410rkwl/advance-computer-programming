@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ store.name }} — Online Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:{{ store.banner_color }};
+  --primary-dark:color-mix(in srgb, {{ store.banner_color }} 80%, #000);
+  --bg:#f5f5f5;
+  --white:#fff;
+  --ink:#1a1a2e;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --red:#e63946;
+  --green:#16a34a;
+  --orange:#f59e0b;
+  --radius:8px;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+/* ── TOP BAR ── */
+.topbar{background:var(--primary);color:#fff;font-size:12px;padding:6px 20px;display:flex;justify-content:space-between;align-items:center;}
+.topbar a{color:rgba(255,255,255,0.8);text-decoration:none;margin-left:16px;font-size:11px;}
+.topbar a:hover{color:#fff;}
+
+/* ── HEADER ── */
+.header{background:var(--white);box-shadow:0 2px 8px rgba(0,0,0,0.08);position:sticky;top:0;z-index:100;}
+.header-inner{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;gap:16px;align-items:center;}
+.logo{font-size:26px;font-weight:800;color:var(--primary);white-space:nowrap;text-decoration:none;display:flex;align-items:center;gap:8px;}
+.logo-emoji{font-size:28px;}
+.search-bar{flex:1;display:flex;max-width:640px;}
+.search-bar input{flex:1;padding:11px 18px;border:2px solid var(--primary);border-right:none;border-radius:var(--radius) 0 0 var(--radius);font-family:inherit;font-size:14px;outline:none;color:var(--ink);}
+.search-bar button{padding:11px 22px;background:var(--primary);color:#fff;border:none;border-radius:0 var(--radius) var(--radius) 0;font-size:14px;cursor:pointer;font-weight:600;white-space:nowrap;}
+.search-bar button:hover{background:var(--primary-dark);}
+.header-actions{display:flex;gap:12px;align-items:center;margin-left:auto;}
+.action-btn{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:500;padding:6px 10px;border-radius:var(--radius);transition:.2s;border:1px solid transparent;position:relative;}
+.action-btn:hover{background:var(--bg);border-color:var(--border);}
+.action-btn .icon{font-size:20px;}
+.cart-badge{position:absolute;top:0;right:4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.ai-action{background:var(--primary);color:#fff !important;border-color:var(--primary) !important;}
+.ai-action:hover{background:var(--primary-dark) !important;}
+
+/* ── NAV BAR ── */
+.navbar{background:var(--primary-dark, #5a52cc);color:#fff;}
+.navbar-inner{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;gap:0;align-items:center;}
+.nav-item{padding:11px 16px;font-size:13px;font-weight:500;color:rgba(255,255,255,0.85);cursor:pointer;white-space:nowrap;text-decoration:none;transition:.2s;display:block;}
+.nav-item:hover{background:rgba(255,255,255,0.12);color:#fff;}
+.nav-item.active{color:#fff;border-bottom:2px solid #fff;}
+
+/* ── HERO BANNER ── */
+.hero-banner{background:linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, #ff6b9d));padding:40px 20px;margin-bottom:0;}
+.hero-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+.hero-text h1{font-size:36px;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.2;}
+.hero-text p{font-size:16px;color:rgba(255,255,255,0.85);margin-bottom:20px;}
+.hero-text .hero-btns{display:flex;gap:10px;}
+.hero-btn{padding:12px 28px;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:.2s;}
+.hero-btn.primary{background:#fff;color:var(--primary);}
+.hero-btn.primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.15);}
+.hero-btn.secondary{background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.4);}
+.hero-emoji{font-size:80px;opacity:.9;}
+
+/* ── MAIN LAYOUT ── */
+.main{max-width:1280px;margin:0 auto;padding:24px 20px;display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start;}
+
+/* ── SIDEBAR ── */
+.sidebar{}
+.sidebar-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:16px;}
+.sidebar-title{padding:14px 16px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);border-bottom:1px solid var(--border);background:#fafafa;}
+.cat-item{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;color:var(--ink);transition:.15s;border-bottom:1px solid #f3f4f6;}
+.cat-item:last-child{border-bottom:none;}
+.cat-item:hover{background:#f0f0ff;color:var(--primary);}
+.cat-item.active{background:color-mix(in srgb, var(--primary) 10%, #fff);color:var(--primary);font-weight:600;border-left:3px solid var(--primary);}
+.cat-count{background:#f3f4f6;color:var(--muted);font-size:11px;padding:2px 7px;border-radius:20px;font-weight:600;}
+.cat-item.active .cat-count{background:var(--primary);color:#fff;}
+
+.store-manage{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);padding:16px;}
+.manage-title{font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.manage-btn{display:block;padding:9px 14px;background:var(--primary);color:#fff;text-decoration:none;border-radius:6px;font-size:13px;font-weight:600;text-align:center;margin-bottom:8px;transition:.2s;}
+.manage-btn:hover{background:var(--primary-dark);}
+.manage-btn.secondary{background:#f3f4f6;color:var(--ink);}
+.manage-btn.secondary:hover{background:#e5e7eb;}
+
+/* ── PRODUCTS AREA ── */
+.products-area{}
+.products-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.products-header h2{font-size:18px;font-weight:700;}
+.products-count{font-size:13px;color:var(--muted);}
+.sort-select{padding:7px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff;outline:none;}
+
+/* ── ADD PRODUCT FORM ── */
+.add-product-form{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;}
+.add-product-form h3{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
+.form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px;color:var(--ink);outline:none;transition:.2s;background:#fff;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);}
+.form-group textarea{resize:vertical;min-height:60px;}
+.form-actions{margin-top:14px;display:flex;gap:10px;}
+.btn-primary{padding:10px 20px;background:var(--primary);color:#fff;border:none;border-radius:6px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);}
+.btn-secondary{padding:10px 20px;background:#f3f4f6;color:var(--ink);border:none;border-radius:6px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;}
+.form-toggle{cursor:pointer;font-size:13px;color:var(--primary);font-weight:600;}
+.emoji-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.emoji-opt{font-size:22px;cursor:pointer;padding:4px;border-radius:4px;transition:.15s;border:2px solid transparent;}
+.emoji-opt:hover,.emoji-opt.selected{border-color:var(--primary);background:#f0f0ff;}
+
+/* ── PRODUCT GRID ── */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+
+.product-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .2s;cursor:pointer;}
+.product-card:hover{box-shadow:0 8px 24px rgba(0,0,0,0.1);transform:translateY(-3px);border-color:color-mix(in srgb, var(--primary) 30%, transparent);}
+.product-img{background:linear-gradient(135deg,#f8f8ff,#ede9ff);height:160px;display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;}
+.stock-badge{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;font-family:'Sora',sans-serif;}
+.stock-badge.low{background:#fef3c7;color:#92400e;}
+.stock-badge.out{background:#fee2e2;color:#991b1b;}
+.stock-badge.ok{background:#dcfce7;color:#166534;}
+.product-body{padding:12px;}
+.product-name{font-size:13px;font-weight:600;margin-bottom:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.product-desc{font-size:11px;color:var(--muted);margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+.product-cat{display:inline-block;background:#f3f4f6;color:var(--muted);font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;margin-bottom:8px;}
+.product-price{font-size:18px;font-weight:700;color:var(--primary);margin-bottom:10px;}
+.product-price small{font-size:11px;font-weight:400;color:var(--muted);}
+.add-cart-form{display:flex;gap:6px;}
+.qty-input{width:52px;padding:7px;border:1.5px solid var(--border);border-radius:6px;text-align:center;font-size:13px;font-family:inherit;outline:none;}
+.qty-input:focus{border-color:var(--primary);}
+.btn-cart{flex:1;padding:8px;background:var(--primary);color:#fff;border:none;border-radius:6px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;}
+.btn-cart:hover{background:var(--primary-dark);}
+.btn-delete{padding:7px 10px;background:#fee2e2;color:var(--red);border:none;border-radius:6px;font-size:12px;cursor:pointer;transition:.2s;}
+.btn-delete:hover{background:#fecaca;}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state .empty-icon{font-size:64px;margin-bottom:16px;}
+.empty-state h3{font-size:18px;font-weight:600;margin-bottom:8px;color:var(--ink);}
+.empty-state p{font-size:14px;}
+
+/* ── SEARCH RESULT banner ── */
+.search-banner{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.search-banner strong{color:var(--primary);}
+.search-banner a{font-size:13px;color:var(--muted);text-decoration:none;}
+.search-banner a:hover{color:var(--ink);}
+
+@media(max-width:768px){
+  .main{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .form-grid{grid-template-columns:1fr;}
+  .hero-emoji{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span>🇵🇰 Pakistan's Best Online Store</span>
+  <div>
+    <a href="/store/setup">⚙️ Store Settings</a>
+    <a href="/orders">📦 My Orders</a>
+    <a href="/assistant">🤖 AI Help</a>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <span class="logo-emoji">{{ store.logo_emoji }}</span>
+      {{ store.name }}
+    </a>
+    <form class="search-bar" action="/" method="get">
+      <input name="q" value="{{ search }}" placeholder="Search products, brands, categories..." autocomplete="off">
+      <button type="submit">🔍 Search</button>
+    </form>
+    <div class="header-actions">
+      <!-- LANGUAGE SELECTOR -->
+      <div style="position:relative;" id="lsWrap">
+        <button onclick="toggleLS()" id="lsBtn" style="display:flex;align-items:center;gap:6px;background:#f3f4f6;border:1.5px solid var(--border);border-radius:30px;padding:6px 12px 6px 8px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink);transition:.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+          <span id="lsFlag" style="font-size:16px;">🇵🇰</span>
+          <span id="lsName">Lang</span>
+          <span id="lsChev" style="font-size:9px;color:var(--muted);">▼</span>
+        </button>
+        <div id="lsMenu" style="display:none;position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--border);border-radius:10px;min-width:170px;box-shadow:0 12px 40px rgba(0,0,0,.15);z-index:200;overflow:hidden;">
+          <div onclick="pickLang2('roman_urdu','🇵🇰','Roman Urdu',this)" style="display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;font-size:12px;font-weight:600;background:var(--primary-light,#ede9ff);color:var(--primary);">🇵🇰 Roman Urdu</div>
+          <div onclick="pickLang2('urdu','🇵🇰','اردو',this)" style="display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;font-size:12px;">🇵🇰 اردو</div>
+          <div onclick="pickLang2('english','🇬🇧','English',this)" style="display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;font-size:12px;">🇬🇧 English</div>
+          <div onclick="pickLang2('chinese','🇨🇳','中文',this)" style="display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;font-size:12px;">🇨🇳 中文</div>
+          <div onclick="pickLang2('french','🇫🇷','Français',this)" style="display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;font-size:12px;">🇫🇷 Français</div>
+          <div onclick="pickLang2('arabic','🇸🇦','عربية',this)" style="display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;font-size:12px;">🇸🇦 العربية</div>
+          <div onclick="pickLang2('spanish','🇪🇸','Español',this)" style="display:flex;align-items:center;gap:8px;padding:9px 14px;cursor:pointer;font-size:12px;">🇪🇸 Español</div>
+        </div>
+      </div>
+      <a href="/assistant" class="action-btn ai-action">
+        <span class="icon">🤖</span>
+        AI Help
+      </a>
+      <a href="/cart" class="action-btn">
+        <span class="icon">🛒</span>
+        Cart
+        {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+      </a>
+      <a href="/orders" class="action-btn">
+        <span class="icon">📦</span>
+        Orders
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- NAV BAR -->
+<div class="navbar">
+  <div class="navbar-inner">
+    <a href="/?category=All" class="nav-item {% if active_cat=='All' %}active{% endif %}">🏠 All Products</a>
+    {% for cat in categories %}
+    <a href="/?category={{ cat }}" class="nav-item {% if active_cat==cat %}active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+    <a href="/store/setup" class="nav-item" style="margin-left:auto;">⚙️ Manage Store</a>
+  </div>
+</div>
+
+<!-- HERO BANNER -->
+{% if not search and active_cat == 'All' %}
+<div class="hero-banner">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1>{{ store.logo_emoji }} {{ store.name }}</h1>
+      <p>{{ store.description or "Pakistan's best online store!" }}</p>
+      <div class="hero-btns">
+        <a href="/?category=Phones" class="hero-btn primary">📱 View Phones</a>
+        <a href="/assistant" class="hero-btn secondary">🤖 Ask AI</a>
+      </div>
+    </div>
+    <div class="hero-emoji">🛍️</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title">Categories</div>
+      <a href="/?category=All" class="cat-item {% if active_cat=='All' %}active{% endif %}">
+        🏪 All Products
+        <span class="cat-count">{{ products|length if active_cat=='All' else '' }}</span>
+      </a>
+      {% for cat in categories %}
+      <a href="/?category={{ cat }}" class="cat-item {% if active_cat==cat %}active{% endif %}">
+        {{ cat }}
+        <span class="cat-count">{{ cat_counts.get(cat, 0) }}</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="store-manage">
+      <div class="manage-title">🏪 Store Management</div>
+      <a href="/store/setup" class="manage-btn">⚙️ Store Settings</a>
+      <a href="/orders" class="manage-btn secondary">📦 View Orders</a>
+      <a href="/assistant" class="manage-btn secondary">🤖 AI Assistant</a>
+    </div>
+  </div>
+
+  <!-- PRODUCTS AREA -->
+  <div class="products-area">
+
+    {% if search %}
+    <div class="search-banner">
+      <span>Results for: <strong>"{{ search }}"</strong> — {{ products|length }} products found</span>
+      <a href="/">✕ Clear search</a>
+    </div>
+    {% endif %}
+
+    <!-- ADD PRODUCT FORM -->
+    <div class="add-product-form">
+      <h3>
+        ➕ Add New Product
+        <span class="form-toggle" onclick="toggleForm()" id="toggle-text">Hide ▲</span>
+      </h3>
+      <div id="add-form">
+        <form method="post" action="/add_product">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Product Name *</label>
+              <input name="name" placeholder="e.g. iPhone 15 Pro Max" required>
+            </div>
+            <div class="form-group">
+              <label>Price (Rs) *</label>
+              <input name="price" type="number" min="0" placeholder="e.g. 89000" required>
+            </div>
+            <div class="form-group">
+              <label>Stock Quantity *</label>
+              <input name="stock" type="number" min="0" placeholder="e.g. 10" required>
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select name="category">
+                <option value="">-- Select or type below --</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+                <option value="custom">➕ New Category</option>
+              </select>
+            </div>
+            <div class="form-group full" id="custom-cat-field" style="display:none;">
+              <label>New Category Name</label>
+              <input name="custom_category" placeholder="e.g. Gaming, Sports...">
+            </div>
+            <div class="form-group full">
+              <label>Description (optional)</label>
+              <textarea name="description" placeholder="Write product description..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Product Icon</label>
+              <div class="emoji-picker" id="emoji-picker">
+                {% for em in ['📱','💻','🎧','📺','📷','🖱️','⌨️','🔌','🪑','🏠','👕','👟','💄','🎮','📚','🧸','🚗','💍','🏋️'] %}
+                <div class="emoji-opt" onclick="selectEmoji('{{ em }}')" data-emoji="{{ em }}">{{ em }}</div>
+                {% endfor %}
+              </div>
+              <input type="hidden" name="image_emoji" id="emoji-input" value="📦">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">➕ Add to Store</button>
+            <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PRODUCTS HEADER -->
+    <div class="products-header">
+      <h2>
+        {% if active_cat != 'All' %}{{ active_cat }}
+        {% elif search %}Search Results
+        {% else %}All Products{% endif %}
+        <span style="font-size:14px;color:var(--muted);font-weight:400;">({{ products|length }})</span>
+      </h2>
+    </div>
+
+    <!-- PRODUCTS GRID -->
+    {% if products %}
+    <div class="product-grid">
+      {% for p in products %}
+      <div class="product-card">
+        <div class="product-img">
+          {{ p['image_emoji'] or '📦' }}
+          {% if p['stock'] == 0 %}
+            <span class="stock-badge out">Out of Stock</span>
+          {% elif p['stock'] <= 3 %}
+            <span class="stock-badge low">Only {{ p['stock'] }} left</span>
+          {% elif p['stock'] <= 10 %}
+            <span class="stock-badge low">{{ p['stock'] }} in stock</span>
+          {% else %}
+            <span class="stock-badge ok">In Stock</span>
+          {% endif %}
+        </div>
+        <div class="product-body">
+          <span class="product-cat">{{ p['category'] }}</span>
+          <div class="product-name">{{ p['name'] }}</div>
+          {% if p['description'] %}
+          <div class="product-desc">{{ p['description'] }}</div>
+          {% endif %}
+          <div class="product-price">Rs {{ "{:,.0f}".format(p['price']) }}</div>
+          <div class="add-cart-form">
+            <form method="post" action="/add_to_cart" style="display:flex;gap:6px;flex:1;">
+              <input type="hidden" name="id" value="{{ p['id'] }}">
+              <input name="qty" type="number" min="1" max="{{ p['stock'] }}" value="1" class="qty-input"
+                {% if p['stock'] == 0 %}disabled{% endif %}>
+              <button class="btn-cart" {% if p['stock'] == 0 %}disabled style="background:#ccc"{% endif %}>
+                {% if p['stock'] == 0 %}Sold Out{% else %}🛒 Add{% endif %}
+              </button>
+            </form>
+            <form method="post" action="/delete_product/{{ p['id'] }}">
+              <button class="btn-delete" title="Delete product" onclick="return confirm('Are you sure you want to delete?')">🗑️</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3>No products found</h3>
+      <p>Add a new product using the form above, or change the category</p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+// Category select -> show custom field
+document.querySelector('select[name="category"]').addEventListener('change', function(){
+  document.getElementById('custom-cat-field').style.display = this.value === 'custom' ? 'block' : 'none';
+});
+
+// Emoji picker
+function selectEmoji(em) {
+  document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+  document.querySelector(`[data-emoji="${em}"]`).classList.add('selected');
+  document.getElementById('emoji-input').value = em;
+}
+
+// Form toggle
+let formVisible = true;
+function toggleForm() {
+  formVisible = !formVisible;
+  document.getElementById('add-form').style.display = formVisible ? 'block' : 'none';
+  document.getElementById('toggle-text').textContent = formVisible ? 'Hide ▲' : 'Show ▼';
+}
+
+// Language Selector (stores in localStorage for assistant page)
+let lsOpen=false;
+function toggleLS(){lsOpen=!lsOpen;document.getElementById('lsMenu').style.display=lsOpen?'block':'none';document.getElementById('lsChev').style.transform=lsOpen?'rotate(180deg)':'';}
+function pickLang2(code,flag,name,el){
+  document.getElementById('lsFlag').textContent=flag;
+  document.getElementById('lsName').textContent=name;
+  localStorage.setItem('shopLang',code);
+  document.querySelectorAll('#lsMenu div').forEach(d=>d.style.background='');
+  el.style.background='#ede9ff'; el.style.color='var(--primary)';
+  lsOpen=false;document.getElementById('lsMenu').style.display='none';
+  document.getElementById('lsChev').style.transform='';
+}
+document.addEventListener('click',e=>{if(!document.getElementById('lsWrap').contains(e.target)){lsOpen=false;document.getElementById('lsMenu').style.display='none';}});
+// Restore saved lang
+(function(){const saved=localStorage.getItem('shopLang');if(saved){const flags={roman_urdu:'🇵🇰',urdu:'🇵🇰',english:'🇬🇧',chinese:'🇨🇳',french:'🇫🇷',arabic:'🇸🇦',spanish:'🇪🇸'};const names={roman_urdu:'Roman Urdu',urdu:'اردو',english:'English',chinese:'中文',french:'Français',arabic:'العربية',spanish:'Español'};if(flags[saved]){document.getElementById('lsFlag').textContent=flags[saved];document.getElementById('lsName').textContent=names[saved];}}})();
+
+function resetForm() {
+  document.querySelector('#add-form form').reset();
+  document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+  document.getElementById('emoji-input').value = '📦';
+  document.getElementById('custom-cat-field').style.display = 'none';
+}
+</script>
+</body>
+</html>

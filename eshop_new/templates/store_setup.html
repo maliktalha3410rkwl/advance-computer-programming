@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store Setup</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:{{ store.banner_color }};--bg:#f5f5f5;--white:#fff;--ink:#1a1a2e;--muted:#6b7280;--border:#e5e7eb;--radius:8px;}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+.topbar{background:var(--primary);color:#fff;font-size:12px;padding:8px 20px;display:flex;justify-content:space-between;}
+.topbar a{color:rgba(255,255,255,0.85);text-decoration:none;margin-left:12px;}
+.header{background:var(--white);padding:16px 40px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.logo{font-size:22px;font-weight:800;color:var(--primary);text-decoration:none;}
+.main{max-width:720px;margin:40px auto;padding:0 20px;}
+h1{font-size:28px;font-weight:800;margin-bottom:6px;}
+.subtitle{color:var(--muted);font-size:14px;margin-bottom:32px;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px;}
+.card-title{font-size:15px;font-weight:700;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:14px;color:var(--ink);outline:none;transition:.2s;}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--primary);}
+.form-group textarea{min-height:80px;resize:vertical;}
+.color-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;}
+.color-opt{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.15s;}
+.color-opt:hover,.color-opt.selected{border-color:#333;transform:scale(1.1);}
+.emoji-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.emoji-opt{font-size:24px;cursor:pointer;padding:6px;border-radius:6px;border:2px solid transparent;transition:.15s;}
+.emoji-opt:hover,.emoji-opt.selected{border-color:var(--primary);background:#f0f0ff;}
+.preview-box{background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 60%,#ff6b9d));border-radius:var(--radius);padding:24px;color:#fff;margin-bottom:20px;}
+.preview-box .prev-logo{font-size:20px;font-weight:800;margin-bottom:4px;}
+.preview-box .prev-desc{font-size:13px;opacity:.85;}
+.btn-save{width:100%;padding:13px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;}
+.btn-save:hover{opacity:.9;}
+.back-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-size:13px;margin-bottom:24px;}
+.back-link:hover{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span>⚙️ Store Settings</span>
+  <div><a href="/">← Back to Store</a></div>
+</div>
+<div class="header">
+  <a href="/" class="logo">{{ store.logo_emoji }} {{ store.name }}</a>
+</div>
+<div class="main">
+  <a href="/" class="back-link">← Back to Store</a>
+  <h1>⚙️ Store Setup</h1>
+  <p class="subtitle">Customize your store's identity — name, color, and logo emoji.</p>
+
+  <div class="preview-box" id="preview-box">
+    <div class="prev-logo" id="prev-name">{{ store.logo_emoji }} {{ store.name }}</div>
+    <div class="prev-desc" id="prev-desc">{{ store.description }}</div>
+  </div>
+
+  <form method="post" action="/store/setup">
+    <div class="card">
+      <div class="card-title">🏪 Store Information</div>
+      <div class="form-group">
+        <label>Store Name *</label>
+        <input name="name" id="inp-name" value="{{ store.name }}" required placeholder="e.g. Ali's Electronics">
+      </div>
+      <div class="form-group">
+        <label>Store Description</label>
+        <textarea name="description" id="inp-desc" placeholder="Write something about your store...">{{ store.description }}</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎨 Store Logo Emoji</div>
+      <div class="emoji-row">
+        {% for em in ['🛒','🏪','🏬','🛍️','💎','⚡','🔥','🌟','🎯','🚀','💼','🎪','🌈','🏆','💡','🎁','🌺','🦁','🐉','🎸'] %}
+        <div class="emoji-opt {% if em == store.logo_emoji %}selected{% endif %}" onclick="pickEmoji('{{ em }}')" data-em="{{ em }}">{{ em }}</div>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="logo_emoji" id="logo-emoji-inp" value="{{ store.logo_emoji }}">
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎨 Banner Color</div>
+      <div class="color-row">
+        {% for col in ['#6c63ff','#e63946','#2563eb','#16a34a','#d97706','#7c3aed','#db2777','#0891b2','#1a1a2e','#b45309'] %}
+        <div class="color-opt {% if col == store.banner_color %}selected{% endif %}"
+             style="background:{{ col }}" onclick="pickColor('{{ col }}')" data-col="{{ col }}"></div>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="banner_color" id="color-inp" value="{{ store.banner_color }}">
+    </div>
+
+    <button type="submit" class="btn-save">💾 Save Store</button>
+  </form>
+</div>
+
+<script>
+const previewBox = document.getElementById('preview-box');
+const prevName = document.getElementById('prev-name');
+const prevDesc = document.getElementById('prev-desc');
+let currentEmoji = '{{ store.logo_emoji }}';
+
+document.getElementById('inp-name').addEventListener('input', function(){
+  prevName.textContent = currentEmoji + ' ' + this.value;
+});
+document.getElementById('inp-desc').addEventListener('input', function(){
+  prevDesc.textContent = this.value;
+});
+
+function pickEmoji(em) {
+  currentEmoji = em;
+  document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+  document.querySelector(`[data-em="${em}"]`).classList.add('selected');
+  document.getElementById('logo-emoji-inp').value = em;
+  const name = document.getElementById('inp-name').value;
+  prevName.textContent = em + ' ' + name;
+}
+
+function pickColor(col) {
+  document.querySelectorAll('.color-opt').forEach(e => e.classList.remove('selected'));
+  document.querySelector(`[data-col="${col}"]`).classList.add('selected');
+  document.getElementById('color-inp').value = col;
+  previewBox.style.background = `linear-gradient(135deg, ${col}, color-mix(in srgb, ${col} 60%, #ff6b9d))`;
+  document.documentElement.style.setProperty('--primary', col);
+}
+</script>
+</body>
+</html>

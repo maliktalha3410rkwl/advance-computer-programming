@@ -1,0 +1,110 @@
+<!-- CART -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart — {{ store.name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:{{ store.banner_color }};--bg:#f5f5f5;--white:#fff;--ink:#1a1a2e;--muted:#6b7280;--border:#e5e7eb;--radius:8px;}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--ink);}
+.topbar{background:var(--primary);color:#fff;padding:6px 20px;font-size:12px;display:flex;justify-content:space-between;}
+.topbar a{color:rgba(255,255,255,.85);text-decoration:none;margin-left:12px;}
+.header{background:var(--white);padding:14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.logo{font-size:20px;font-weight:800;color:var(--primary);text-decoration:none;}
+.nav-links{margin-left:auto;display:flex;gap:8px;}
+.nav-link{padding:7px 14px;text-decoration:none;font-size:13px;font-weight:500;color:var(--muted);border-radius:6px;border:1px solid transparent;transition:.2s;}
+.nav-link:hover{border-color:var(--border);}
+.main{max-width:900px;margin:32px auto;padding:0 20px;display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;}
+h1{font-size:24px;font-weight:800;margin-bottom:20px;}
+.cart-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.cart-header{padding:14px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;background:#fafafa;}
+.cart-item{display:grid;grid-template-columns:60px 1fr auto auto;gap:14px;align-items:center;padding:16px 20px;border-bottom:1px solid #f3f4f6;}
+.cart-item:last-child{border-bottom:none;}
+.item-emoji{font-size:32px;background:#f5f5f5;width:50px;height:50px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.item-name{font-size:14px;font-weight:600;}
+.item-meta{font-size:12px;color:var(--muted);margin-top:2px;}
+.item-price{font-size:16px;font-weight:700;color:var(--primary);white-space:nowrap;}
+.btn-remove{padding:6px 10px;background:#fee2e2;color:#e63946;border:none;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;transition:.2s;}
+.btn-remove:hover{background:#fecaca;}
+.empty-cart{text-align:center;padding:60px 20px;}
+.empty-cart .icon{font-size:64px;margin-bottom:16px;}
+.empty-cart p{color:var(--muted);margin-bottom:20px;}
+.btn-shop{display:inline-block;padding:12px 24px;background:var(--primary);color:#fff;text-decoration:none;border-radius:var(--radius);font-weight:600;font-size:14px;transition:.2s;}
+.btn-shop:hover{opacity:.9;}
+/* SUMMARY */
+.summary-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:sticky;top:20px;}
+.summary-title{font-size:15px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.summary-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;color:var(--muted);}
+.summary-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin:16px 0;padding-top:14px;border-top:2px solid var(--border);}
+.summary-total span:last-child{color:var(--primary);}
+.method-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:6px;display:block;}
+.method-select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:14px;color:var(--ink);outline:none;margin-bottom:14px;transition:.2s;}
+.method-select:focus{border-color:var(--primary);}
+.btn-checkout{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;}
+.btn-checkout:hover{opacity:.9;transform:translateY(-1px);}
+.btn-checkout:disabled{background:#ccc;cursor:not-allowed;transform:none;}
+@media(max-width:640px){.main{grid-template-columns:1fr;}.cart-item{grid-template-columns:50px 1fr auto;}}
+</style>
+</head>
+<body>
+<div class="topbar"><span>🛒 Shopping Cart</span><div><a href="/">← Store</a><a href="/orders">Orders</a></div></div>
+<div class="header">
+  <a href="/" class="logo">{{ store.logo_emoji }} {{ store.name }}</a>
+  <div class="nav-links">
+    <a href="/" class="nav-link">🏠 Home</a>
+    <a href="/assistant" class="nav-link">🤖 AI Help</a>
+    <a href="/orders" class="nav-link">📦 Orders</a>
+  </div>
+</div>
+<div class="main">
+  <div>
+    <h1>🛒 Your Cart</h1>
+    <div class="cart-card">
+      {% if cart %}
+        <div class="cart-header">{{ cart|length }} item{{ 's' if cart|length > 1 else '' }}</div>
+        {% for item in cart %}
+        <div class="cart-item">
+          <div class="item-emoji">{{ item.emoji or '📦' }}</div>
+          <div>
+            <div class="item-name">{{ item.name }}</div>
+            <div class="item-meta">Qty: {{ item.qty }} × Rs {{ "{:,.0f}".format(item.price) }}</div>
+          </div>
+          <div class="item-price">Rs {{ "{:,.0f}".format(item.price * item.qty) }}</div>
+          <form method="post" action="/remove_from_cart/{{ loop.index0 }}">
+            <button class="btn-remove">✕</button>
+          </form>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-cart">
+          <div class="icon">🛒</div>
+          <p>Your cart is empty!</p>
+          <a href="/" class="btn-shop">🛍️ Start Shopping</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-title">💳 Order Summary</div>
+    <div class="summary-row"><span>Items ({{ cart|length }})</span><span>Rs {{ "{:,.0f}".format(total) }}</span></div>
+    <div class="summary-row"><span>Delivery</span><span style="color:#16a34a;font-weight:600;">FREE</span></div>
+    <div class="summary-total"><span>Total</span><span>Rs {{ "{:,.0f}".format(total) }}</span></div>
+    <form method="post" action="/checkout">
+      <span class="method-label">Payment Method</span>
+      <select name="payment" class="method-select">
+        <option value="cod">🚚 Cash on Delivery</option>
+        <option value="card">💳 Card Payment</option>
+        <option value="jazzcash">📱 JazzCash</option>
+      </select>
+      <button class="btn-checkout" {% if not cart %}disabled{% endif %}>
+        ✅ Place Order
+      </button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

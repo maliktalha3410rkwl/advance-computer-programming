@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Assistant — {{ store.name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:{{ store.banner_color }};
+  --primary-dark:color-mix(in srgb,{{ store.banner_color }} 75%,#000);
+  --primary-light:color-mix(in srgb,{{ store.banner_color }} 15%,#fff);
+  --primary-glow:color-mix(in srgb,{{ store.banner_color }} 40%,transparent);
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c26;--surface3:#242430;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f0f0ff;--text2:#a0a0b8;--text3:#6b6b85;
+  --accent:#ff6b9d;--accent2:#00d4aa;--radius:14px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse 60% 40% at 20% 20%,color-mix(in srgb,var(--primary) 8%,transparent) 0%,transparent 60%),radial-gradient(ellipse 40% 60% at 80% 80%,color-mix(in srgb,var(--accent) 6%,transparent) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+.topbar{background:rgba(255,255,255,.03);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:8px 24px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:10;font-size:12px;color:var(--text2);}
+.topbar a{color:var(--text2);text-decoration:none;margin-left:16px;font-size:11px;}
+.topbar-left{display:flex;align-items:center;gap:10px;}
+.status-dot{width:7px;height:7px;background:#00d4aa;border-radius:50%;box-shadow:0 0 8px #00d4aa;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(.85);}}
+
+.header{background:rgba(19,19,26,.85);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;}
+.logo{font-size:20px;font-weight:800;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:8px;}
+.logo-text{background:linear-gradient(135deg,var(--text),color-mix(in srgb,var(--primary) 70%,var(--text)));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* LANGUAGE SELECTOR */
+.lang-selector-wrap{position:relative;}
+.lang-btn{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border2);border-radius:40px;padding:7px 14px 7px 10px;cursor:pointer;transition:all .25s;font-family:'Outfit',sans-serif;}
+.lang-btn:hover{border-color:var(--primary);box-shadow:0 0 16px var(--primary-glow);}
+.lang-flag{font-size:18px;line-height:1;}
+.lang-name{font-size:13px;font-weight:600;color:var(--text);}
+.lang-chev{font-size:10px;color:var(--text3);transition:.25s;}
+.lang-btn.open .lang-chev{transform:rotate(180deg);}
+
+.lang-menu{position:absolute;top:calc(100% + 8px);left:0;background:var(--surface2);border:1px solid var(--border2);border-radius:14px;overflow:hidden;min-width:200px;box-shadow:0 20px 60px rgba(0,0,0,.7);display:none;z-index:300;animation:dropIn .2s cubic-bezier(.34,1.56,.64,1);}
+.lang-menu.show{display:block;}
+@keyframes dropIn{from{opacity:0;transform:translateY(-8px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+.lang-item{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;transition:.15s;font-size:13px;font-weight:500;}
+.lang-item:hover{background:rgba(255,255,255,.06);}
+.lang-item.selected{background:color-mix(in srgb,var(--primary) 15%,transparent);color:var(--primary);}
+.lang-item-flag{font-size:20px;}
+.lang-item-native{font-size:11px;color:var(--text3);margin-left:auto;}
+
+.nav-links{margin-left:auto;display:flex;gap:6px;align-items:center;}
+.nav-link{padding:8px 14px;text-decoration:none;font-size:12px;font-weight:600;color:var(--text2);border-radius:8px;transition:.2s;border:1px solid transparent;}
+.nav-link:hover{color:var(--text);background:var(--surface2);border-color:var(--border);}
+.cart-link{background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 70%,var(--accent)));color:#fff !important;border:none !important;box-shadow:0 4px 16px var(--primary-glow);}
+.cart-link:hover{transform:translateY(-1px);box-shadow:0 8px 24px var(--primary-glow) !important;}
+
+.chat-wrapper{flex:1;max-width:860px;width:100%;margin:0 auto;padding:32px 20px 24px;display:flex;flex-direction:column;position:relative;z-index:1;}
+
+.ai-hero{text-align:center;padding:20px 0 32px;animation:fadeUp .5s ease;}
+.ai-avatar-wrap{position:relative;width:90px;margin:0 auto 20px;}
+.ai-avatar{width:90px;height:90px;background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 50%,var(--accent)));border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 20px 60px var(--primary-glow),0 0 0 1px rgba(255,255,255,.1);}
+.ai-badge{position:absolute;bottom:-6px;right:-6px;background:var(--accent2);color:#000;font-size:9px;font-weight:800;letter-spacing:.5px;padding:3px 7px;border-radius:20px;box-shadow:0 4px 12px rgba(0,212,170,.4);}
+.ai-hero h1{font-size:30px;font-weight:800;margin-bottom:8px;background:linear-gradient(135deg,var(--text),color-mix(in srgb,var(--primary) 60%,var(--text)));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ai-hero p{font-size:14px;color:var(--text2);max-width:420px;margin:0 auto 18px;line-height:1.7;}
+.store-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text2);padding:7px 16px;border-radius:30px;font-size:12px;font-weight:600;margin-bottom:24px;}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:28px;}
+.chip{padding:9px 18px;background:var(--surface2);border:1px solid var(--border2);border-radius:30px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .2s;font-family:inherit;}
+.chip:hover{border-color:var(--primary);color:var(--text);background:color-mix(in srgb,var(--primary) 10%,var(--surface2));box-shadow:0 4px 16px var(--primary-glow);transform:translateY(-1px);}
+
+#messages{flex:1;display:flex;flex-direction:column;gap:20px;min-height:200px;margin-bottom:20px;}
+.msg{display:flex;gap:12px;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse;}
+.avatar{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.avatar.ai{background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 50%,var(--accent)));box-shadow:0 4px 16px var(--primary-glow);}
+.avatar.user{background:var(--surface3);border:1px solid var(--border2);}
+.bubble{max-width:78%;padding:14px 18px;border-radius:16px;font-size:14px;line-height:1.7;}
+.msg.ai .bubble{background:var(--surface2);border:1px solid var(--border);border-top-left-radius:4px;color:var(--text);}
+.msg.user .bubble{background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 70%,var(--accent)));color:#fff;border-top-right-radius:4px;box-shadow:0 4px 20px var(--primary-glow);}
+
+.p-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px;}
+.p-card{background:var(--surface3);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:all .2s;}
+.p-card:hover{border-color:color-mix(in srgb,var(--primary) 50%,transparent);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.4);}
+.p-card-img{background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 15%,#1c1c26),var(--surface3));height:80px;display:flex;align-items:center;justify-content:center;font-size:38px;}
+.p-card-body{padding:10px;}
+.p-card-name{font-size:12px;font-weight:600;margin-bottom:3px;line-height:1.4;}
+.p-card-cat{font-size:10px;color:var(--text3);margin-bottom:5px;}
+.p-card-price{font-size:15px;font-weight:800;color:var(--primary);}
+.p-card-stock{font-size:10px;color:var(--accent2);margin-top:2px;}
+
+.typing-bubble{display:flex;gap:6px;padding:16px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:16px;border-top-left-radius:4px;width:fit-content;}
+.typing-bubble span{width:7px;height:7px;background:var(--primary);border-radius:50%;animation:bounce 1.1s infinite;box-shadow:0 0 8px var(--primary-glow);}
+.typing-bubble span:nth-child(2){animation-delay:.2s}.typing-bubble span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+
+.input-row{background:var(--surface2);border:2px solid var(--border2);border-radius:16px;padding:6px 6px 6px 20px;display:flex;gap:8px;transition:all .25s;}
+.input-row:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-glow),0 8px 32px rgba(0,0,0,.3);}
+#userInput{flex:1;background:transparent;border:none;outline:none;font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;color:var(--text);padding:12px 0;}
+#userInput::placeholder{color:var(--text3);}
+#sendBtn{background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 60%,var(--accent)));border:none;border-radius:12px;width:48px;height:48px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;box-shadow:0 4px 16px var(--primary-glow);}
+#sendBtn:hover{transform:scale(1.05);box-shadow:0 6px 24px var(--primary-glow);}
+#sendBtn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+#sendBtn svg{width:20px;height:20px;fill:#fff;}
+.lang-indicator{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--text3);margin-bottom:8px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="status-dot"></div>
+    <span>🤖 AI Shopping Assistant — Online</span>
+  </div>
+  <div>
+    <a href="/">← Back to Store</a>
+    <a href="/cart">🛒 Cart</a>
+  </div>
+</div>
+
+<div class="header">
+  <a href="/" class="logo">
+    <span>{{ store.logo_emoji }}</span>
+    <span class="logo-text">{{ store.name }}</span>
+  </a>
+
+  <div class="lang-selector-wrap">
+    <button class="lang-btn" id="langBtn" onclick="toggleDD()">
+      <span class="lang-flag" id="curFlag">🇵🇰</span>
+      <span class="lang-name" id="curName">Roman Urdu</span>
+      <span class="lang-chev" id="chev">▼</span>
+    </button>
+    <div class="lang-menu" id="langMenu">
+      <div class="lang-item selected" onclick="pickLang('roman_urdu',this)"><span class="lang-item-flag">🇵🇰</span><span>Roman Urdu</span><span class="lang-item-native">رومن</span></div>
+      <div class="lang-item" onclick="pickLang('urdu',this)"><span class="lang-item-flag">🇵🇰</span><span>اردو</span><span class="lang-item-native">Urdu</span></div>
+      <div class="lang-item" onclick="pickLang('english',this)"><span class="lang-item-flag">🇬🇧</span><span>English</span><span class="lang-item-native">English</span></div>
+      <div class="lang-item" onclick="pickLang('chinese',this)"><span class="lang-item-flag">🇨🇳</span><span>中文</span><span class="lang-item-native">Mandarin</span></div>
+      <div class="lang-item" onclick="pickLang('french',this)"><span class="lang-item-flag">🇫🇷</span><span>Français</span><span class="lang-item-native">French</span></div>
+      <div class="lang-item" onclick="pickLang('arabic',this)"><span class="lang-item-flag">🇸🇦</span><span>العربية</span><span class="lang-item-native">Arabic</span></div>
+      <div class="lang-item" onclick="pickLang('spanish',this)"><span class="lang-item-flag">🇪🇸</span><span>Español</span><span class="lang-item-native">Spanish</span></div>
+    </div>
+  </div>
+
+  <div class="nav-links">
+    <a href="/" class="nav-link">🏠 Store</a>
+    <a href="/orders" class="nav-link">📦 Orders</a>
+    <a href="/cart" class="nav-link cart-link">🛒 Cart{% if cart_count > 0 %} ({{ cart_count }}){% endif %}</a>
+  </div>
+</div>
+
+<div class="chat-wrapper">
+  <div class="ai-hero" id="hero">
+    <div class="ai-avatar-wrap">
+      <div class="ai-avatar">🤖</div>
+      <div class="ai-badge">LIVE</div>
+    </div>
+    <h1 id="heroTitle">AI Shopping Assistant</h1>
+    <p id="heroDesc">Main <strong>{{ store.name }}</strong> ke saare products jaanta hoon. Budget batao, category poochho, ya koi bhi sawaal karo!</p>
+    <div class="store-tag">{{ store.logo_emoji }} {{ store.name }} — {{ store.description or 'Your Personal Store' }}</div>
+    <div class="chips" id="chips">
+      <button class="chip" onclick="useChip(this)">5000 se 20000 mein phone dikhao</button>
+      <button class="chip" onclick="useChip(this)">Sab se sasta laptop kaunsa hai?</button>
+      <button class="chip" onclick="useChip(this)">Audio products dikhao</button>
+      <button class="chip" onclick="useChip(this)">Budget 50000 mein best phone</button>
+      <button class="chip" onclick="useChip(this)">Saare products list karo</button>
+    </div>
+  </div>
+  <div id="messages"></div>
+  <div class="input-row">
+    <input type="text" id="userInput" placeholder="Sawaal likhein... e.g. '30000 mein laptop chahiye'" autocomplete="off">
+    <button id="sendBtn" onclick="send()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const STORE_NAME = "{{ store.name }}";
+const STORE_DESC = "{{ store.description or '' }}";
+const GROQ_KEY = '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';
+
+const LANGS = {
+  roman_urdu:{flag:'🇵🇰',label:'Roman Urdu',placeholder:"Sawaal likhein... e.g. '30000 mein laptop chahiye'",heroTitle:"AI Shopping Assistant",heroDesc:`Main <strong>${STORE_NAME}</strong> ke saare products jaanta hoon. Budget batao, category poochho, ya koi bhi sawaal karo!`,chips:["5000 se 20000 mein phone dikhao","Sab se sasta laptop kaunsa hai?","Audio products dikhao","Budget 50000 mein best phone","Saare products list karo"],prompt:`Tu "${STORE_NAME}" store ka AI shopping assistant hai. HAMESHA Roman Urdu mein jawab do. Urdu ko Roman script mein likho.`},
+  urdu:{flag:'🇵🇰',label:'اردو',placeholder:"سوال لکھیں... مثلاً '30000 میں لیپ ٹاپ چاہیے'",heroTitle:"AI شاپنگ اسسٹنٹ",heroDesc:`میں <strong>${STORE_NAME}</strong> کے تمام پروڈکٹس جانتا ہوں۔ بجٹ بتائیں!`,chips:["5000 سے 20000 میں فون","سب سے سستا لیپ ٹاپ؟","آڈیو پروڈکٹس","50000 میں بہترین فون","تمام پروڈکٹس"],prompt:`آپ "${STORE_NAME}" اسٹور کے AI اسسٹنٹ ہیں۔ ہمیشہ خالص اردو میں جواب دیں۔`},
+  english:{flag:'🇬🇧',label:'English',placeholder:"Ask me anything... e.g. 'Show laptops under 100000'",heroTitle:"AI Shopping Assistant",heroDesc:`I know all products at <strong>${STORE_NAME}</strong>. Tell me your budget or ask about any category!`,chips:["Phones between 5000-20000","What's the cheapest laptop?","Show audio products","Best phone under 50000","List all products"],prompt:`You are the AI shopping assistant for "${STORE_NAME}" store. ALWAYS respond in clear, friendly English.`},
+  chinese:{flag:'🇨🇳',label:'中文',placeholder:"请输入问题... 例如：'预算30000，推荐笔记本'",heroTitle:"AI购物助手",heroDesc:`我了解<strong>${STORE_NAME}</strong>的所有产品，请告诉我您的预算！`,chips:["5000到20000的手机","最便宜的笔记本","显示音频产品","50000预算最佳手机","列出所有产品"],prompt:`您是"${STORE_NAME}"商店的AI购物助手。请始终用简体中文回答。`},
+  french:{flag:'🇫🇷',label:'Français',placeholder:"Posez une question... ex: 'Laptop pour 100000'",heroTitle:"Assistant Shopping IA",heroDesc:`Je connais tous les produits de <strong>${STORE_NAME}</strong>. Dites-moi votre budget!`,chips:["Téléphones 5000-20000","L'ordinateur le moins cher","Produits audio","Meilleur téléphone 50000","Lister tous les produits"],prompt:`Vous êtes l'assistant IA de "${STORE_NAME}". Répondez TOUJOURS en français.`},
+  arabic:{flag:'🇸🇦',label:'العربية',placeholder:"اكتب سؤالك... مثال: 'لابتوب بميزانية 100000'",heroTitle:"مساعد التسوق الذكي",heroDesc:`أعرف جميع منتجات <strong>${STORE_NAME}</strong>. أخبرني بميزانيتك!`,chips:["هواتف بين 5000-20000","أرخص لابتوب","منتجات صوتية","أفضل هاتف بـ50000","عرض جميع المنتجات"],prompt:`أنت مساعد التسوق الذكي لمتجر "${STORE_NAME}". أجب دائمًا باللغة العربية.`},
+  spanish:{flag:'🇪🇸',label:'Español',placeholder:"Escribe tu pregunta... ej: 'Portátil con 100000'",heroTitle:"Asistente de Compras IA",heroDesc:`Conozco todos los productos de <strong>${STORE_NAME}</strong>. ¡Dime tu presupuesto!`,chips:["Teléfonos entre 5000-20000","¿El portátil más barato?","Productos de audio","Mejor teléfono con 50000","Listar todos los productos"],prompt:`Eres el asistente IA de la tienda "${STORE_NAME}". Responde SIEMPRE en español.`}
+};
+
+let curLang = 'roman_urdu';
+
+// Restore saved language preference
+(function(){
+  const saved = localStorage.getItem('shopLang');
+  if(saved && LANGS[saved]) {
+    const el = document.querySelector(`[onclick*="pickLang('${saved}"]`);
+    if(el) pickLang(saved, el);
+  }
+})();
+
+function toggleDD(){
+  const btn=document.getElementById('langBtn');
+  const menu=document.getElementById('langMenu');
+  const chev=document.getElementById('chev');
+  const open=menu.classList.contains('show');
+  menu.classList.toggle('show');
+  btn.classList.toggle('open');
+  chev.style.transform=open?'':'rotate(180deg)';
+}
+
+function pickLang(code,el){
+  curLang=code;
+  localStorage.setItem('shopLang', code);
+  const cfg=LANGS[code];
+  document.getElementById('curFlag').textContent=cfg.flag;
+  document.getElementById('curName').textContent=cfg.label;
+  document.getElementById('langMenu').classList.remove('show');
+  document.getElementById('langBtn').classList.remove('open');
+  document.getElementById('chev').style.transform='';
+  document.querySelectorAll('.lang-item').forEach(i=>i.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('userInput').placeholder=cfg.placeholder;
+  document.getElementById('heroTitle').textContent=cfg.heroTitle;
+  document.getElementById('heroDesc').innerHTML=cfg.heroDesc;
+  const chipEls=document.querySelectorAll('#chips .chip');
+  cfg.chips.forEach((t,i)=>{if(chipEls[i])chipEls[i].textContent=t;});
+}
+
+document.addEventListener('click',e=>{
+  if(!document.querySelector('.lang-selector-wrap').contains(e.target)){
+    document.getElementById('langMenu').classList.remove('show');
+    document.getElementById('langBtn').classList.remove('open');
+    document.getElementById('chev').style.transform='';
+  }
+});
+
+const msgsEl=document.getElementById('messages');
+const inp=document.getElementById('userInput');
+const btn=document.getElementById('sendBtn');
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey)send();});
+
+function useChip(el){document.getElementById('chips').style.display='none';inp.value=el.textContent.trim();send();}
+
+function addMsg(role,html){
+  const d=document.createElement('div');
+  d.className=`msg ${role}`;
+  d.innerHTML=`<div class="avatar ${role}">${role==='ai'?'🤖':'👤'}</div><div class="bubble">${html}</div>`;
+  msgsEl.appendChild(d);msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+function showTyping(){
+  const d=document.createElement('div');d.className='msg ai';d.id='typing';
+  d.innerHTML=`<div class="avatar ai">🤖</div><div class="typing-bubble"><span></span><span></span><span></span></div>`;
+  msgsEl.appendChild(d);msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+function rmTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+function renderCards(list){
+  if(!list||!list.length)return'<em style="color:var(--text3);font-size:13px;">No products found in this range.</em>';
+  return'<div class="p-cards">'+list.map(p=>`<div class="p-card"><div class="p-card-img">${p.emoji||'📦'}</div><div class="p-card-body"><div class="p-card-cat">${p.category}</div><div class="p-card-name">${p.name}</div><div class="p-card-price">Rs ${Number(p.price).toLocaleString()}</div><div class="p-card-stock">✅ ${p.stock} in stock</div></div></div>`).join('')+'</div>';
+}
+
+async function send(){
+  const text=inp.value.trim();if(!text)return;
+  document.getElementById('chips').style.display='none';
+  addMsg('user',text);inp.value='';btn.disabled=true;showTyping();
+  const cfg=LANGS[curLang];
+  try{
+    const pRes=await fetch('/ai_products');
+    const data=await pRes.json();
+    const products=data.products||[];
+    const productCtx=products.map(p=>`- ID:${p.id} | ${p.emoji} ${p.name} | Rs ${p.price} | Stock:${p.stock} | Cat:${p.category} | ${p.description||''}`).join('\n');
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},
+      body:JSON.stringify({model:'llama-3.1-8b-instant',max_tokens:1200,messages:[
+        {role:'system',content:`${cfg.prompt}\n\nStore products:\n${productCtx}\n\nALWAYS respond ONLY in this JSON format, nothing else:\n{"message":"reply in selected language","products":[{"id":1,"name":"name","price":0,"stock":0,"category":"cat","emoji":"📦"}]}\n\nRules:\n- Budget range given: suggest products in that range only\n- Category asked: show that category\n- Stock 0: never suggest\n- Reply language: ${curLang} — use ${cfg.label} language ALWAYS\n- No match: keep products as []`},
+        {role:'user',content:text}
+      ]})
+    });
+    rmTyping();
+    const apiData=await res.json();
+    let raw=apiData.choices?.[0]?.message?.content||'{}';
+    raw=raw.replace(/```json|```/g,'').trim();
+    const jm=raw.match(/\{[\s\S]*\}/);
+    let parsed;try{parsed=JSON.parse(jm?jm[0]:raw);}catch(e){parsed={message:raw,products:[]};}
+    const langLabel=`<div class="lang-indicator">${cfg.flag} ${cfg.label}</div>`;
+    let html=langLabel+`<div>${parsed.message||'Sorry, could not understand. Please try again.'}</div>`;
+    if(parsed.products?.length)html+=renderCards(parsed.products);
+    addMsg('ai',html);
+  }catch(err){rmTyping();addMsg('ai',`⚠️ Error: ${err.message}`);}
+  btn.disabled=false;inp.focus();
+}
+</script>
+</body>
+</html>
